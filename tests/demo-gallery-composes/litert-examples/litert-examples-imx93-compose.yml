@@ -4,7 +4,6 @@ services:
     volumes:
         - /dev:/dev
         - /tmp:/tmp
-        - /usr/lib/firmware:/usr/lib/firmware
     device_cgroup_rules:
         - 'c 240:0 rmw'
     image: '$REGISTRY/${REGISTRY_NAMESPACE}/litert-examples-imx93:${IMAGE_TAG}'
