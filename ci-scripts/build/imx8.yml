@@ -91,7 +91,7 @@ imx8:[weston-touch-calibrator]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${WESTON_TOUCH_CALIBRATOR_FOLDER}/"
   needs: ["imx8:[weston]"]
 
-imx8:[qt5-wayland]:
+.imx8:[qt5-wayland]:
   extends: .build-imx8-template
   variables:
     BUILD_FOR_ARM_V8: "true"
@@ -101,7 +101,7 @@ imx8:[qt5-wayland]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/qt-wayland/"
   needs: ["imx8:[wayland-base]"]
 
-imx8:[qt5-wayland-examples]:
+.imx8:[qt5-wayland-examples]:
   extends: .build-imx8-template
   variables:
     BUILD_FOR_ARM_V8: "true"
@@ -141,7 +141,7 @@ imx8:[qt6-wayland-tests]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${TESTS_FOLDER}/${QT_TESTS_FOLDER}/"
   needs: ["imx8:[wayland-base-dev]", "imx8:[qt6-wayland-examples]"]
 
-imx8:[qt6-enterprise-demo]:
+.imx8:[qt6-enterprise-demo]:
   extends: .build-imx8-template
   before_script:
     - . ./ci-scripts/build/generate-auth-conf-file.sh
