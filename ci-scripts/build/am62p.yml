@@ -85,7 +85,7 @@ am62p:[weston-touch-calibrator]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${WESTON_TOUCH_CALIBRATOR_FOLDER}/"
   needs: ["am62p:[weston]"]
 
-am62p:[qt5-wayland]:
+.am62p:[qt5-wayland]:
   extends: .build-am62p-template
   variables:
     BASE_IMAGE_NAME: wayland-base-am62p
@@ -94,7 +94,7 @@ am62p:[qt5-wayland]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/qt-wayland/"
   needs: ["am62p:[wayland-base]"]
 
-am62p:[qt5-wayland-examples]:
+.am62p:[qt5-wayland-examples]:
   extends: .build-am62p-template
   variables:
     BASE_IMAGE_NAME: qt5-wayland-am62p

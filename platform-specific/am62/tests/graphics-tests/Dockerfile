@@ -1,4 +1,4 @@
-# Copyright (c) 2019-2025 Toradex AG
+# Copyright (c) 2019-2026 Toradex AG
 # SPDX-License-Identifier: MIT
 
 ARG BASE_IMAGE_NAME
@@ -12,7 +12,7 @@ RUN apt-get -y update && apt-get install -y --no-install-recommends \
         clinfo \
         glmark2-es2-wayland \
         kmscube \
-        libdrm-tests/bookworm-backports \
+        libdrm-tests \
         imagemagick \
         libgstreamer1.0-dev \
         libgstreamer-plugins-base1.0-dev \
