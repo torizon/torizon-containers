@@ -2,44 +2,52 @@ default:
   tags:
     - amd64
 
-image:
-  name: alpine:latest
-  pull_policy: always
+# Shared rule: only run on tag releases
+.release_rules: &release_rules
+  - if: '$MAKE_TAG_RELEASE == "true"'
+
 prepare:
+  image: alpine:3.24
   stage: release
-  rules:
-    - if: '$MAKE_TAG_RELEASE == "true"'
+  rules: *release_rules
+  variables:
+    REGCTL_VERSION: "v0.6.0"
+    REGCTL_SHA256: "44216c0ab3bd41ae30b07392d6cdab6971f48ab3f72400e617f5f0ded4d70742"
   script:
-    - apk update && apk add bash curl jq yq
-    - curl -L https://github.com/regclient/regclient/releases/download/v0.6.0/regctl-linux-amd64 > /usr/bin/regctl
-    # generated with 'sha256sum -b regctl > SHA256SUMS'.
-    - echo "44216c0ab3bd41ae30b07392d6cdab6971f48ab3f72400e617f5f0ded4d70742 /usr/bin/regctl" > SHA256SUMS
-    - if ! sha256sum -c SHA256SUMS; then echo "Checksum for regctl has failed"; fi
+    - apk add --no-cache bash curl jq yq
+    # -f makes curl fail on HTTP errors
+    - curl -fsSL -o /usr/bin/regctl "https://github.com/regclient/regclient/releases/download/${REGCTL_VERSION}/regctl-linux-amd64"
+    # A mismatch fails the job
+    - echo "${REGCTL_SHA256}  /usr/bin/regctl" | sha256sum -c -
     - chmod 755 /usr/bin/regctl
-    - regctl registry login docker.io -u $DOCKERHUB_USER -p $DOCKERHUB_TOKEN
+    - echo "$DOCKERHUB_TOKEN" | regctl registry login docker.io -u "$DOCKERHUB_USER" --pass-stdin
     - chmod +x ./ci-scripts/release/deploy.sh
     - . ./ci-scripts/release-tag.sh
     - . ./ci-scripts/release/release-version.sh
     - printf 'RELEASE_SERIES=%s\nRELEASE_VERSION=%s\n' "$RELEASE_SERIES" "$RELEASE_VERSION" > release.env
     - echo "Releasing $RELEASE_VERSION from ${RELEASE_TAG}-rc"
-
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/cross-toolchains.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-am62.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-am62p.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-am67a.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-am69.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-imx8.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-imx93.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-imx95.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-orin.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-thor.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-sl1680.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/debian-upstream.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/dotnet-8.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/dotnet-10.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-    - ./ci-scripts/release/deploy.sh $(realpath ./ci-scripts/container-versions/rt-tests.yml) $PROJECT_SETTING_REGISTRY_NAMESPACE "$RELEASE_TAG-rc"
-
-
+    # Deploy every container version file in a loop
+    - |
+      for name in cross-toolchains \
+                  debian-am62 \
+                  debian-am62p \
+                  debian-am67a \
+                  debian-am69 \
+                  debian-imx8 \
+                  debian-imx93 \
+                  debian-imx95 \
+                  debian-orin \
+                  debian-thor \
+                  debian-sl1680 \
+                  debian-upstream \
+                  dotnet-8 \
+                  dotnet-10 \
+                  rt-tests; do
+        ./ci-scripts/release/deploy.sh \
+          "$(realpath "./ci-scripts/container-versions/${name}.yml")" \
+          "$PROJECT_SETTING_REGISTRY_NAMESPACE" \
+          "${RELEASE_TAG}-rc" || exit 1
+      done
   artifacts:
     reports:
       dotenv: release.env
@@ -47,28 +55,42 @@ prepare:
       - release_notes.md
 
 release:
+  # TODO: pin a specific version instead of "latest"
   image:
     name: registry.gitlab.com/gitlab-org/release-cli:latest
     pull_policy: always
   stage: release
-  before_script:
-    - apk update && apk add curl
   needs:
     - job: prepare
       artifacts: true
-  rules:
-    - if: '$MAKE_TAG_RELEASE == "true"'
+  rules: *release_rules
   script:
-    - echo "Creating release"
-    - chmod +x ./ci-scripts/release/send-slack-message.sh
-    - export base_message="Torizon Containers release $RELEASE_VERSION!"
-    - export link="https://gitlab.com/toradex/rd/torizon-core/packages-and-containers/torizon-containers/-/releases/$RELEASE_VERSION"
-    - export newline="\n" formatted_link="<${link}|Click here for the changelog>"
-    - ./ci-scripts/release/send-slack-message.sh $TCCP_CHANNEL_ID $SLACK_TOKEN "$base_message$newline$formatted_link"
-    - ./ci-scripts/release/send-slack-message.sh $TECH_MKT_CHANNEL_ID $SLACK_TOKEN "$base_message$newline$formatted_link"
-
+    - echo "Creating release $RELEASE_VERSION"
   release:
     name: "Release $RELEASE_VERSION"
     description: release_notes.md
     tag_name: "$RELEASE_VERSION"
     ref: "$CI_COMMIT_SHA"
+
+send-release-slack-message:
+  image: alpine:3.24
+  stage: release
+  needs:
+    - job: release
+      artifacts: false
+    - job: prepare
+      artifacts: true
+  rules:
+    - if: '$MAKE_TAG_RELEASE == "true"'
+      when: manual
+      # Do not block
+      allow_failure: true
+  before_script:
+    - apk add --no-cache bash curl
+  script:
+    - chmod +x ./ci-scripts/release/send-slack-message.sh
+    - base_message="Torizon Containers release $RELEASE_VERSION!"
+    - link="${CI_PROJECT_URL}/-/releases/${RELEASE_VERSION}"
+    - message="${base_message}\n<${link}|Click here for the changelog>"
+    - ./ci-scripts/release/send-slack-message.sh "$TCCP_CHANNEL_ID" "$SLACK_TOKEN" "$message"
+    - ./ci-scripts/release/send-slack-message.sh "$TECH_MKT_CHANNEL_ID" "$SLACK_TOKEN" "$message"
