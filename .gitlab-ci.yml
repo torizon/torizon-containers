@@ -1,136 +1,64 @@
+# TEST ONLY - do not merge this file into the main branch.
+# Same job flow as the real pipeline, but without deploying containers,
+# without creating a GitLab release and sending only to the test Slack channel.
+
 stages:
-  - lint
-  - compose-generate
-  - build
-  - test
-  - report
   - release
-  - demo-gallery
 
+default:
+  tags:
+    - amd64
 
-include:
-  - "/ci-scripts/test/aval-tests.yml"
-  - "/ci-scripts/release/release.yml"
-  - "/ci-scripts/test/support-files-tests.yml"
-  - "/ci-scripts/build/upstream.yml"
-  - "/ci-scripts/build/imx8.yml"
-  - "/ci-scripts/build/imx93.yml"
-  - "/ci-scripts/build/imx95.yml"
-  - "/ci-scripts/build/sl1680.yml"
-  - "/ci-scripts/build/am62.yml"
-  - "/ci-scripts/build/am62p.yml"
-  - "/ci-scripts/build/am67a.yml"
-  - "/ci-scripts/build/am69.yml"
-  - "/ci-scripts/build/orin.yml"
-  - "/ci-scripts/build/thor.yml"
-  - "/ci-scripts/lint/lint.yml"
-  - "/ci-scripts/demo-gallery/demo-gallery.yml"
+.release_rules: &release_rules
+  - if: '$MAKE_TAG_RELEASE == "true"'
 
-variables:
-  PLATFORMS:
-    value: "am62 am62p am67a am69 imx8 imx93 imx95 orin sl1680 thor upstream"
-    description: "Platforms the three MAKE_* switches below act on. Must match the ci-scripts/build/<platform>.yml names."
-  MAKE_RC_RELEASE:
-    value: "false"
-    description: "Build the selected platforms and publish their <alias>-rc images to Docker Hub."
-  MAKE_TAG_RELEASE:
-    value: "false"
-    description: "Promote the selected platforms' -rc images to the versions in ci-scripts/container-versions and create a release."
-  MAKE_GALLERY_RELEASE:
-    value: "false"
-    description: "Publish the demo gallery composes for the selected platforms. Platforms not selected keep whatever is already published in the gallery."
-
-  DEBIAN_POINT_RELEASE: "forky-slim"
-  DOCKERHUB_REGISTRY_URL: "docker.io"
-  TORADEX_INTERNAL_DOCKERHUB_CACHE: "artifactory-horw.int.toradex.com/dockerhub-proxy-no-cache-horw"
-
-  # This should be set by docker image already, just to be sure...
-  DOCKER_HOST: tcp://docker:2375
-  # Use overlayfs driver for better performance
-  DOCKER_TLS_CERTDIR: ""
-  DOCKER_DRIVER: overlay2
-
-  DOCKER_VERSION: "28.4.0"
-  PLATFORM_SPECIFIC_FOLDER: "platform-specific"
-  SUPPORT_FILES_FOLDER: "support-files"
-  IMX8_FOLDER: "imx8"
-  IMX93_FOLDER: "imx93"
-  IMX95_FOLDER: "imx95"
-  AM62_FOLDER: "am62"
-  AM62P_FOLDER: "am62p"
-  AM67A_FOLDER: "am67a"
-  AM69_FOLDER: "am69"
-  SL1680_FOLDER: "sl1680"
-  JETSON_FOLDER: "jetson"
-  UPSTREAM_FOLDER: "upstream"
-  TESTS_FOLDER: "tests"
-  TESTS_CONTAINERS_FOLDER: "containers"
-  CHROMIUM_TESTS_FOLDER: "chromium-tests"
-  CROSS_TOOLCHAIN_FOLDER: "cross-toolchain"
-  DOTNET_FOLDER: "dotnet"
-  SSH_FOLDER: "ssh"
-  BASE_FOLDER: "base"
-  CORE_FOLDER: "core"
-  CUDA_FOLDER: "cuda"
-  GSTREAMER_FOLDER: "gstreamer1.0"
-  WAYLAND_BASE_FOLDER: "wayland-base"
-  WAYLAND_BASE_DEV_FOLDER: "wayland-base-dev"
-  GTK_3_FOLDER: "gtk3"
-  GTK_3_TESTS_FOLDER: "gtk3-tests"
-  WESTON_FOLDER: "weston"
-  GRAPHICS_TESTS_FOLDER: "graphics-tests"
-  WESTON_TOUCH_CALIBRATOR_FOLDER: "weston-touch-calibrator"
-  QT_TESTS_FOLDER: "qt-tests"
-  QT5_WAYLAND_FOLDER: "qt5-wayland"
-  QT6_WAYLAND_FOLDER: "qt6-wayland"
-  QT5_WAYLAND_EXAMPLES_FOLDER: "qt5-wayland-examples"
-  QT6_WAYLAND_EXAMPLES_FOLDER: "qt6-wayland-examples"
-  QT6_TESTS_FOLDER: "qt6-wayland-tests"
-  QT6_ENTERPRISE_DEMO_FOLDER: "qt6-enterprise"
-  DOTNET_BASE_FOLDER: "base"
-  DOTNET_DEBUG_FOLDER: "debug"
-  DOTNET_WAYLAND_BASE_FOLDER: "wayland-base"
-  DOTNET_WAYLAND_DEBUG_FOLDER: "wayland-debug"
-  RT_VALIDATION_FOLDER: "rt-validation"
-  RT_TESTS_FOLDER: "rt-tests"
-  STRESS_TESTS_FOLDER: "stress-tests"
-  CHROMIUM_FOLDER: "chromium"
-  COG_FOLDER: "cog"
-  CRANK_WESTON_FOLDER: "crank-weston"
-  TENSORFLOW_LITE_FOLDER: "tensorflow-lite"
-  TENSORFLOW_LITE_DEV_FOLDER: "tensorflow-lite-dev"
-  TENSORFLOW_LITE_EXAMPLES_FOLDER: "tensorflow-lite-examples"
-  LITERT_FOLDER: "litert"
-  LITERT_DEV_FOLDER: "litert-dev"
-  LITERT_EXAMPLES_FOLDER: "litert-examples"
-
-image: docker:$DOCKER_VERSION
-
-services:
-  - name: docker:$DOCKER_VERSION-dind
-
-.include-regctl:
-  before_script:
-    - apk update && apk add curl
-    - curl -L https://github.com/regclient/regclient/releases/download/v0.9.2/regctl-linux-amd64 > /usr/bin/regctl
-    # to update the hash: download the metadata the regctl repo, verify the signatures, generate the SHA256SUMS file
-    # with `sha256sum -b regctl > SHA256SUMS` and update it here.
-    - echo "4da11cfe7009661a498ffafc11f510049864ffb4eb44961743618b3975db3c55 /usr/bin/regctl" > SHA256SUMS
-    - if ! sha256sum -c SHA256SUMS; then echo "Checksum for regctl has failed"; fi
-    - chmod 755 /usr/bin/regctl
-    - regctl registry login docker.io -u $DOCKERHUB_USER -p $DOCKERHUB_TOKEN
-
-.docker-configure:
+prepare:
+  image: alpine:3.24
+  stage: release
+  rules: *release_rules
   script:
-    - apk add bash curl
-    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v0.69.2
-    - ./ci-scripts/configure/docker-buildx-configure.sh
+    # Fake values instead of the real release scripts and container deploys
+    - printf 'RELEASE_SERIES=%s\nRELEASE_VERSION=%s\n' "test" "0.0.0-test" > release.env
+    - echo "Fake release notes" > release_notes.md
+  artifacts:
+    reports:
+      dotenv: release.env
+    paths:
+      - release_notes.md
 
-.docker-build:
-  extends: .docker-configure
+release:
+  image: alpine:3.24
+  stage: release
+  needs:
+    - job: prepare
+      artifacts: true
+  rules: *release_rules
+  # No "release:" keyword here, so no real release or tag is created
+  script:
+    - echo "Pretending to create release $RELEASE_VERSION"
+    # Uncomment to check that the Slack job is skipped when release fails
+    # - exit 1
+
+send-release-slack-message:
+  image: alpine:3.24
+  stage: release
+  needs:
+    - job: release
+      artifacts: false
+    - job: prepare
+      artifacts: true
+  rules:
+    - if: '$MAKE_TAG_RELEASE == "true"'
+      when: manual
+      allow_failure: true
   variables:
-    ADD_TORADEX_REPOSITORY: 1
+    # Test channel only
+    TEST_CHANNEL_ID: "C0000000000"
+  before_script:
+    - apk add --no-cache curl
   script:
-    - !reference [.docker-configure, script]
-    - apk add curl bash
-    - ./ci-scripts/build/docker-build.sh
+    - chmod +x ./ci-scripts/release/send-slack-message.sh
+    - base_message="[TEST] Torizon Containers release $RELEASE_VERSION!"
+    - link="${CI_PROJECT_URL}/-/releases/${RELEASE_VERSION}"
+    - message="${base_message}\n<${link}|Click here for the changelog>"
+    - ./ci-scripts/release/send-slack-message.sh "$TEST_CHANNEL_ID" "$SLACK_TOKEN" "$message"
