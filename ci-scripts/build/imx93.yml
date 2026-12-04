@@ -91,7 +91,7 @@ imx93:[weston-touch-calibrator]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${WESTON_TOUCH_CALIBRATOR_FOLDER}/"
   needs: ["imx93:[weston]"]
 
-imx93:[qt5-wayland]:
+.imx93:[qt5-wayland]:
   extends: .build-imx93-template
   variables:
     BUILD_FOR_ARM_V8: "true"
@@ -101,7 +101,7 @@ imx93:[qt5-wayland]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/qt-wayland/"
   needs: ["imx93:[wayland-base]"]
 
-imx93:[qt5-wayland-examples]:
+.imx93:[qt5-wayland-examples]:
   extends: .build-imx93-template
   variables:
     BUILD_FOR_ARM_V8: "true"

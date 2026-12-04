@@ -66,7 +66,7 @@ thor:[wayland-base-dev]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${PLATFORM_SPECIFIC_FOLDER}/${JETSON_FOLDER}/${WAYLAND_BASE_DEV_FOLDER}/"
   needs: ["thor:[wayland-base]"]
 
-thor:[qt5-wayland]:
+.thor:[qt5-wayland]:
   extends: .build-thor-template
   variables:
     BASE_IMAGE_NAME: wayland-base-thor
@@ -75,7 +75,7 @@ thor:[qt5-wayland]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/qt-wayland/"
   needs: ["thor:[wayland-base]"]
 
-thor:[qt5-wayland-examples]:
+.thor:[qt5-wayland-examples]:
   extends: .build-thor-template
   variables:
     BASE_IMAGE_NAME: qt5-wayland-thor

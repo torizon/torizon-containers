@@ -91,7 +91,7 @@ upstream:[weston-touch-calibrator]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${WESTON_TOUCH_CALIBRATOR_FOLDER}/"
   needs: ["upstream:[weston]"]
 
-upstream:[qt5-wayland]:
+.upstream:[qt5-wayland]:
   extends: .build-upstream-template
   variables:
     BUILD_FOR_ARM_V7: "true"
@@ -101,7 +101,7 @@ upstream:[qt5-wayland]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/qt-wayland/"
   needs: ["upstream:[wayland-base]"]
 
-upstream:[qt5-wayland-examples]:
+.upstream:[qt5-wayland-examples]:
   extends: .build-upstream-template
   variables:
     BUILD_FOR_ARM_V7: "true"

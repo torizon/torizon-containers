@@ -91,7 +91,7 @@ sl1680:[weston-touch-calibrator]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${WESTON_TOUCH_CALIBRATOR_FOLDER}/"
   needs: ["sl1680:[weston]"]
 
-sl1680:[qt5-wayland]:
+.sl1680:[qt5-wayland]:
   extends: .build-sl1680-template
   variables:
     BUILD_FOR_ARM_V8: "true"
@@ -101,7 +101,7 @@ sl1680:[qt5-wayland]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/qt-wayland/"
   needs: ["sl1680:[wayland-base]"]
 
-sl1680:[qt5-wayland-examples]:
+.sl1680:[qt5-wayland-examples]:
   extends: .build-sl1680-template
   variables:
     BUILD_FOR_ARM_V8: "true"
