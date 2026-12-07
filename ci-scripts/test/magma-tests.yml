@@ -82,11 +82,11 @@ build-tests-container:
     - IMAGE_URL=$(teziget-cli torizon --version "$YOCTO_BRANCH" --build_type "$TARGET_BUILD_TYPE" --place "$PLACE")
     - echo "IMAGE_URL=$IMAGE_URL"
     - |
-      FLASH_ARGS="--image-url $IMAGE_URL"
+      FLASH_ARGS="--image $IMAGE_URL"
       if [ "$COMMON_TORIZON" != "true" ]; then
         TEZI_URL=$(teziget-cli tezi --build_type "$TARGET_BUILD_TYPE" --place "$PLACE")
         echo "TEZI_URL=$TEZI_URL"
-        FLASH_ARGS="--tezi-url $TEZI_URL $FLASH_ARGS"
+        FLASH_ARGS="--tezi $TEZI_URL $FLASH_ARGS"
       fi
     - magma-client -p "$PLACE" flash $FLASH_ARGS --tos-password "$DEVICE_PASSWORD"
         --device-info-file device_information --no-progress
