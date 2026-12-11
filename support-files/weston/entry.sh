@@ -138,6 +138,13 @@ case "$SOC_ID" in
     echo "SoC '$SOC_ID' is not an i.MX, the i.MX feature maps do not apply to it."
     ;;
 esac
+
+# The SoC may have a PXP while the running kernel does not expose it
+# (e.g. no PXP driver/device tree node), so check for the device node too.
+if $HAS_PXP && [ ! -e /dev/pxp_device ]; then
+  echo "SoC has a PXP but /dev/pxp_device is not available, ignoring it."
+  HAS_PXP=false
+fi
 echo "SoC has GPU: $HAS_GPU"
 echo "SoC has DPU: $HAS_DPU"
 echo "SoC has PXP: $HAS_PXP"
@@ -162,7 +169,12 @@ case "$SOC_ID" in
       G2D_IMPLEMENTATION='viv'
     fi
     ;;
-  *MX93*) G2D_IMPLEMENTATION='pxp' ;;
+  *MX93*)
+    # i.MX93 g2d is PXP-backed only, without it fall back to the software renderer
+    if [ "$HAS_PXP" = true ]; then
+      G2D_IMPLEMENTATION='pxp'
+    fi
+    ;;
   *MX95*) G2D_IMPLEMENTATION='dpu' ;;
 esac
 
