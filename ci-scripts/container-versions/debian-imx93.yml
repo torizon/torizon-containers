@@ -93,3 +93,18 @@ tensorflow-lite-examples-imx93:
   minor: 0
   patch: 0
   alias: [wrynose, forky-wrynose]
+litert-imx93:
+  major: 8
+  minor: 0
+  patch: 0
+  alias: [wrynose, forky-wrynose]
+litert-dev-imx93:
+  major: 8
+  minor: 0
+  patch: 0
+  alias: [wrynose, forky-wrynose]
+litert-examples-imx93:
+  major: 8
+  minor: 0
+  patch: 0
+  alias: [wrynose, forky-wrynose]

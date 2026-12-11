@@ -1,0 +1,11 @@
+# description: launches the tensorflow lite example
+services:
+  tensorflow-lite-examples:
+    volumes:
+        - /dev:/dev
+        - /tmp:/tmp
+        - /usr/lib/firmware:/usr/lib/firmware
+    device_cgroup_rules:
+        - 'c 240:0 rmw'
+    image: '$REGISTRY/${REGISTRY_NAMESPACE}/litert-examples-imx93:${IMAGE_TAG}'
+    command: /bin/sh -lc ". /app/.venv/bin/activate && python3 /app/infer.py"
