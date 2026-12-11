@@ -6,21 +6,19 @@ ARG IMAGE_TAG
 ARG REGISTRY
 ARG REGISTRY_NAMESPACE
 
-FROM $REGISTRY/$REGISTRY_NAMESPACE/$BASE_IMAGE_NAME:$IMAGE_TAG AS base
+FROM $REGISTRY/$REGISTRY_NAMESPACE/$BASE_IMAGE_NAME:$IMAGE_TAG
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        build-essential \
-        cmake \
-        libd3dadapter9-mesa-dev \
-        libegl1-mesa-dev \
-        libgbm-dev \
-        libgl1-mesa-dev \
-        libgles-dev \
-        libgles2-mesa-dev \
-        libosmesa6-dev \
-        mesa-common-dev \
-        pkgconf \
-    && apt-get clean \
-    && apt-get autoremove \
-    && rm -rf /var/lib/apt/lists/*
+# Avoid interactive prompts during the build only
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Build tools + PowerVR Mesa development headers from the Toradex feed
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    pkgconf \
+    libegl1-mesa-pvr-dev \
+    libgbm-pvr-dev \
+    libgl1-mesa-pvr-dev \
+    libgles2-mesa-pvr-dev \
+    mesa-common-pvr-dev \
+    && apt-get autoremove -y && apt-get clean && rm -rf /var/lib/apt/lists/*
