@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -15,6 +17,7 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "kmscube has sufficient score" {
+
   run -0 clean_kernel_logs
 
   docker compose -f "$COMPOSE_FILE" exec -it "${file_name}" kmscube -c 2048 -D /dev/dri/card0 | tee /tmp/kmscube.txt
@@ -44,6 +47,7 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "GLMark2 has sufficient score" {
+
   if [[ "$SOC_UDT" =~ imx7 ]]; then
     skip "imx7 doesn't have a GPU"
   fi
@@ -65,7 +69,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "XTerm with XWayland runs" {
-  bats_require_minimum_version 1.5.0
 
   run -124 docker compose -f "$COMPOSE_FILE" exec --user torizon "${file_name}" timeout 5s xterm -fa DejaVuSansMono
 

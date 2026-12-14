@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -18,7 +20,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "Qt5 cube runs" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 
@@ -30,7 +31,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "Qt5 shapedclock runs" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 
@@ -42,7 +42,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am67a
 @test "Qt5 EGLFS kmscube runs" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 

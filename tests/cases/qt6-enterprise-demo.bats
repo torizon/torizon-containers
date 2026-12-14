@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -15,7 +17,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "Qt6 Enterprise Demo Launcher" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 
@@ -26,7 +27,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "Qt6 Enterprise Coffee Machine" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 
@@ -37,7 +37,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "Qt6 Enterprise Robot Arm" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 
@@ -48,7 +47,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "Qt6 Enterprise Thermostat" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 

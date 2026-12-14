@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./general-helper.sh
 
 TFLITE_MEAN_MAX="${TFLITE_MEAN_MAX:-0.1}"
@@ -44,7 +46,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx93
 @test "Tensorflow Lite Examples container runs with NPU Ethos-U Delegate" {
-  bats_require_minimum_version 1.5.0
 
   run -0 docker compose -f "$COMPOSE_FILE" logs "${file_name}"
 
@@ -69,7 +70,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx95
 @test "Tensorflow Lite Examples container runs with NPU Neutron Delegate" {
-  bats_require_minimum_version 1.5.0
 
   run -0 docker compose -f "$COMPOSE_FILE" logs "${file_name}"
 

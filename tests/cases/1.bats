@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 
 # the name of this file is what it is because it will make the tests

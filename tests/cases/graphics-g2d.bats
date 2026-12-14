@@ -2,6 +2,8 @@
 # Copyright (c) 2019-2025 Toradex AG
 # SPDX-License-Identifier: MIT
 
+bats_require_minimum_version 1.5.0
+
 load ./g2d-helper.sh
 load ./kernel-helper.sh
 load ./general-helper.sh
@@ -30,7 +32,7 @@ teardown_file() {
 
 # bats test_tags=platform:imx93
 @test "PXP and DMA heap devices nodes exists" {
-  bats_require_minimum_version 1.5.0
+
   run -0 clean_g2d_kernel_logs
 
   run docker container exec graphics-tests test -e /dev/pxp_device
@@ -47,7 +49,7 @@ teardown_file() {
 
 # bats test_tags=platform:imx93
 @test "libg2d-pxp library is installed" {
-  bats_require_minimum_version 1.5.0
+
   export_arch_triplet
 
   run docker container exec graphics-tests \
@@ -57,6 +59,7 @@ teardown_file() {
 
 # bats test_tags=platform:imx93
 @test "G2D basic test runs successfully" {
+
   run docker container exec graphics-tests \
     /usr/share/libg2d-pxp-utils/g2d_samples/g2d_basic_test
   [ "$status" -eq 0 ]

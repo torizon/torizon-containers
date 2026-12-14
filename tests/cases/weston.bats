@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -17,7 +19,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "Weston Simple EGL runs" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
   run -124 docker compose -f "$COMPOSE_FILE" exec "${file_name}" timeout 10s weston-simple-egl
@@ -28,7 +29,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "Weston Terminal runs" {
-  bats_require_minimum_version 1.5.0
 
   run -124 docker compose -f "$COMPOSE_FILE" exec "${file_name}" timeout 5s weston-terminal
 
@@ -37,7 +37,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx93
 @test "Weston g2d renderer module is loaded" {
-  bats_require_minimum_version 1.5.0
 
   [ -e /dev/pxp_device ] || skip "/dev/pxp_device not available, Weston uses the software renderer"
 

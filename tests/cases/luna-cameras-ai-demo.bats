@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 bats_load_library bats-assert
 
 load ./kernel-helper.sh
@@ -17,7 +19,6 @@ teardown_file() {
 
 # bats test_tags=platform:sl1680
 @test "Luna Cameras AI Demo" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 

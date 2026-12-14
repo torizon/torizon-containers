@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -15,7 +17,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "UXDivers The Climate Box" {
-  bats_require_minimum_version 1.5.0
 
   if [[ "$SOC_UDT" =~ imx8qxp || "$SOC_UDT" =~ imx8qm ]]; then
     skip "This demo is unsupported on imx8qxp and imx8qm"

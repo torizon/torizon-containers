@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./general-helper.sh
 
 file_name=$(basename "$BATS_TEST_FILENAME" .bats)
@@ -14,7 +16,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "GStreamer container selects the Hantro VPU variant for the SoC" {
-  bats_require_minimum_version 1.5.0
 
   if [[ "$SOC_UDT" =~ imx8mm ]]; then
     variant="mx8mm"
@@ -35,7 +36,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "GStreamer container selects the HiFi4 DSP firmware for the SoC" {
-  bats_require_minimum_version 1.5.0
 
   if [[ "$SOC_UDT" =~ imx8mp ]]; then
     platform="imx8m"
@@ -52,7 +52,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "GStreamer hardware H.264 decode runs" {
-  bats_require_minimum_version 1.5.0
 
   run -0 docker compose -f "$COMPOSE_FILE" exec "${file_name}" \
     gstreamer-decode \
@@ -65,7 +64,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "GStreamer hardware H.264 encode runs" {
-  bats_require_minimum_version 1.5.0
 
   run -0 docker compose -f "$COMPOSE_FILE" exec "${file_name}" \
     gstreamer-encode \
@@ -79,7 +77,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "GStreamer H.264 RTP UDP loopback runs" {
-  bats_require_minimum_version 1.5.0
 
   run -0 docker compose -f "$COMPOSE_FILE" exec "${file_name}" \
     gstreamer-stream loopback \

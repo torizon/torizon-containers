@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -16,7 +18,6 @@ teardown_file() {
 ## add below the platform that should test the demo
 # bats test_tags=platform:imx95
 @test "Flutter Internet Radio" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 

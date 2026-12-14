@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -16,7 +18,6 @@ teardown_file() {
 
 # bats test_tags=platform:am62, platform:imx8, platform:imx95
 @test "Slint Demo Launcher" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 
@@ -27,7 +28,6 @@ teardown_file() {
 
 # bats test_tags=platform:upstream
 @test "Slint Demo Launcher - Upstream" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 

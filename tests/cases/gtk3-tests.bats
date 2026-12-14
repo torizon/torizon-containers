@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./general-helper.sh
 
 file_name=$(basename "$BATS_TEST_FILENAME" .bats)
@@ -16,7 +18,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "Simple GTK3 application runs" {
-  bats_require_minimum_version 1.5.0
 
   RUN_SIMPLE_GTK_3_TEST='simple-gtk3-test'
 
@@ -29,7 +30,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8, platform:sl1680, platform:imx93, platform:imx95, platform:am62, platform:am62p, platform:upstream, platform:am69, platform:am67a
 @test "gtk3-icon-browser runs" {
-  bats_require_minimum_version 1.5.0
 
   RUN_GTK_3_EXAMPLE='gtk3-icon-browser'
 

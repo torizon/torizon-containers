@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -15,7 +17,6 @@ teardown_file() {
 
 # bats test_tags=platform:am62p, platform:imx8, platform:imx95
 @test "Embedded Wizard Demo Launcher" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 

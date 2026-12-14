@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./kernel-helper.sh
 load ./general-helper.sh
 
@@ -15,7 +17,6 @@ teardown_file() {
 
 # bats test_tags=platform:am62, platform:am62p, platform:am69, platform:imx8, platform:imx93, platform:imx95, platform:sl1680, platform:upstream
 @test "CODESYS Do What Simon Says" {
-  bats_require_minimum_version 1.5.0
 
   run -0 clean_kernel_logs
 

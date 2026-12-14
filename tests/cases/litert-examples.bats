@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 load ./general-helper.sh
 
 LITERT_MEAN_MAX="${LITERT_MEAN_MAX:-0.1}"
@@ -16,7 +18,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx8
 @test "LiteRT container runs benchmark with VX delegate" {
-  bats_require_minimum_version 1.5.0
 
   # imx8 runs the test verification before running the test
   # TODO: improve this fix
@@ -44,7 +45,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx93
 @test "LiteRT container runs with NPU Ethos-U Delegate" {
-  bats_require_minimum_version 1.5.0
 
   run -0 docker compose -f "$COMPOSE_FILE" logs "${file_name}"
 
@@ -69,7 +69,6 @@ teardown_file() {
 
 # bats test_tags=platform:imx95
 @test "LiteRT container runs benchmark with Neutron delegate" {
-  bats_require_minimum_version 1.5.0
 
   run -0 docker compose -f "$COMPOSE_FILE" logs "${file_name}"
 
