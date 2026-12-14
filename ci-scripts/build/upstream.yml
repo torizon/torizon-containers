@@ -152,6 +152,12 @@ upstream:[chromium]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${CHROMIUM_FOLDER}/"
   needs: ["upstream:[wayland-base]"]
 
+# For this platform, chromium-tests just extends chromium
+upstream:[chromium-tests]:
+  extends: "upstream:[chromium]"
+  variables:
+    IMAGE_NAME: chromium-tests
+
 upstream:[cog]:
   extends: .build-upstream-template
   variables:

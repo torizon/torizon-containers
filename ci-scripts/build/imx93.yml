@@ -151,6 +151,12 @@ imx93:[chromium]:
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${SUPPORT_FILES_FOLDER}/${CHROMIUM_FOLDER}/"
   needs: ["imx93:[wayland-base]"]
 
+# For this platform, chromium-tests just extends chromium
+imx93:[chromium-tests]:
+  extends: "imx93:[chromium]"
+  variables:
+    IMAGE_NAME: chromium-tests-imx93
+
 imx93:[cog]:
   extends: .build-imx93-template
   variables:
