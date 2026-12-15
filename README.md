@@ -2,11 +2,8 @@
 
 This repository contains container images used by or with
 [Torizon OS](https://www.torizon.io), the Easy-to-use Industrial Linux Software
-Platform.
-
-This repository provides images that need to be maintained over time with or
-without hardware acceleration inside the containers - provided by the custom
-package feeds also maintained by Toradex.
+Platform. The images maintained here (with or without hardware acceleration) are
+provided by the custom package feeds also maintained by Toradex.
 
 When hardware acceleration is needed, we stratify by what we call "platforms",
 which are the different SoCs families. For example, one of the families is
@@ -96,8 +93,8 @@ when the exact version above was actually published;
 
 An image needs at least a `major:` or an `alias:`; if `major:` is set then
 `minor:` and `patch:` are required too. The job then creates a GitLab release
-tagged `<major>-<YYYY.MM.DD>`, for example `8-2026.09.02`, and announces it on
-Slack.
+tagged `<major>-<YYYY.MM.DD>`, for example `8-2026.09.02`, and if the release is
+successful, it is possible to manually trigger a job to announce it on Slack.
 
 Publishing the demo gallery is a separate switch: run a pipeline with
 `MAKE_GALLERY_RELEASE=true` to regenerate the composes with the `<alias>-rc`
@@ -113,8 +110,8 @@ the stages, looking from the pipeline YAML definitions:
 - [Main build pipeline](.gitlab-ci.yml) which pushes images to DockerHub with
  `<image-name>:<alias>-rc`.
 - [Test pipelines](ci-scripts/test/), the
-[Aval tests](ci-scripts/test/aval-tests.yml) running integration tests on real
-hardware using the Aval Framework and the Torizon Cloud API, and the functional
+[MAGMA tests](ci-scripts/test/aval-tests.yml) running integration tests on real
+hardware using the MAGMA Framework and the Torizon Cloud API, and the functional
 tests such as [support-files-tests.yml](ci-scripts/test/support-files-tests.yml).
 - [Release Pipeline](ci-scripts/release/release.yml) which retags images from
 `<image-name>:<alias>-rc` to the numbered and alias tags declared in the
@@ -144,9 +141,11 @@ For example, if I wish to build the base Docker for the iMX8 platform, from the
 
 ```
 tar -ch . | docker buildx build \
---build-arg DEBIAN_POINT_RELEASE="12.6-slim" \
+--build-arg DEBIAN_POINT_RELEASE="forky" \
 --build-arg REGISTRY="docker.io" \
---build-arg TORADEX_FEED_URL="https://feeds.toradex.com/stable/imx8/" \
+--build-arg TORADEX_FEED_URL: "https://feeds.toradex.com/torizon/imx8" \
+--build-arg TORADEX_FEED_PATH: "/forky/wrynose" \
+--build-arg TORADEX_FEED_SUITES: "experimental" \
 -t base -
 ```
 
@@ -194,9 +193,9 @@ Correct: `chore: update regclient to x.y.z`
 
 Incorrect: `chore: Update regclient to x.y.z`
 
-Moreover, we do not ever in any circumstance use merge-commits. The history is purely
+Moreover, we do not use merge-commits. The history is purely
 linear. There's no good technical explanation for this other than personal taste.
-In this way, branch names do not matter, so you're free to `git checkout -b <ideally something quite funny>`.
+In this way, branch names do not matter, so you're free to `git checkout -b <anything-that-you-like>`.
 
 Also, please don't use the past tense. Use the imperative present tense to describe changes. Example:
 
@@ -253,30 +252,27 @@ regressions during build time is imperative for the well-being of this project.
 Torizon Containers are tested in two levels:
 
 - [Integration tests](ci-scripts/test/aval-tests.yml) using the
-[Aval Framework](https://github.com/torizon/aval), which is our own orchestrator
-built on top of Torizon Cloud. These tests run from a board farm maintained by
+[MAGMA Framework](https://github.com/torizon/aval), which is our own orchestrator
+built on top of Labgrid. These tests run from a board farm maintained by
 Toradex.
 
 Integration tests are written in bash using bats and are
-[divided in suites](tests/suites/) corresponding each of the SoC platforms we
-support. We package everything in a Docker image and tell Aval to run this
-image to a board that matches our configuration. Within the `docker run...`
-statement we tell Aval to execute we mount the docker socket of the daemon
-running on the host Torizon OS which enables the subsequent `docker pulls` from
-the various `setup_suite.bash` to pull the image currently being tested.
+[divided in cases](tests/cases/). We package everything in a Docker image and
+tell Aval to run this image to a board that matches our configuration.
+We mount the docker socket of the daemon running on the host Torizon OS which
+enables the various `compose` files to pull the image currently being tested.
 
-A helper [`run-tests.sh`](tests/suites/run-tests.sh) script is used to crawl
-through each of the tests inside a given suite, sequencially run each bats test
-and report a JUnit.xml `report.xml` file that is picked up by Aval via ssh over
-to the `report: junit:` field in
-[`aval-tests.yml`](ci-scripts/test/aval-tests.yml), providing a visual
+A helper [`run-tests.sh`](tests/cases/run-tests.sh) script is used to crawl
+through each of the bats tests, sequencially run them and report a JUnit.xml
+`report.xml` file that is picked up by MAGMA via ssh over to the `report: junit:`
+field in [`aval-tests.yml`](ci-scripts/test/aval-tests.yml), providing a visual
 representation of which tests passed/failed from the GitLab UI.
 
 - Functional tests: these are for testing things like "is the correct version of
 dotnet installed?" or other basic checks for versions etc. Anything that can be
 easily tested on common runners (amd64, generally) and is not hardware-dependent
 is a functional test. Test pipelines are any `*-tests.yml`
-[here](ci-scripts/test/) that are not the the Aval tests.
+[here](ci-scripts/test/) that are not the the MAGMA tests.
 
 ## Architecture Glossary
 
