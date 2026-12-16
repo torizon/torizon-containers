@@ -1,0 +1,74 @@
+# description: launches the ROS 2 autonomous mapping demo: a simulated robot explores a warehouse and maps it with SLAM Toolbox and Nav2, shown live on a Qt dashboard (also in a browser on port 8080)
+services:
+  weston:
+    image: '$REGISTRY/${REGISTRY_NAMESPACE}/weston-am62:${IMAGE_TAG}'
+    container_name: ros2-autonomous-mapping-weston
+    network_mode: host
+    cap_add:
+      - CAP_SYS_TTY_CONFIG
+    volumes:
+      - '/dev:/dev'
+      - '/tmp:/tmp'
+      - '/run/udev:/run/udev'
+    device_cgroup_rules:
+      - 'c 4:* rmw'
+      - 'c 10:* rmw'
+      - 'c 13:* rmw'
+      - 'c 226:* rmw'
+    command: '--developer'
+
+  simulator:
+    image: 'toradexdemos/ros2-slam-demo:1.0.0'
+    container_name: ros2-autonomous-mapping-simulator
+    network_mode: host
+    stop_signal: SIGINT
+    stop_grace_period: 20s
+    command: ['ros2', 'launch', 'demo_bringup', 'simulator.launch.py']
+    environment:
+      - TORADEX_SOC=AM62
+
+  ros2-autonomous-mapping:
+    image: 'toradexdemos/ros2-slam-demo:1.0.0'
+    container_name: ros2-autonomous-mapping
+    network_mode: host
+    stop_signal: SIGINT
+    stop_grace_period: 20s
+    command: ['ros2', 'launch', 'demo_bringup', 'robotics.launch.py']
+    depends_on:
+      simulator:
+        condition: service_healthy
+    environment:
+      - TORADEX_SOC=AM62
+    volumes:
+      - '/sys/firmware/devicetree/base/model:/run/host/hardware-model:ro'
+
+  dashboard-bridge:
+    image: 'toradexdemos/ros2-slam-demo:1.0.0'
+    container_name: ros2-autonomous-mapping-dashboard-bridge
+    network_mode: host
+    stop_signal: SIGINT
+    stop_grace_period: 20s
+    command: ['ros2', 'run', 'demo_dashboard', 'dashboard_bridge']
+    depends_on:
+      ros2-autonomous-mapping:
+        condition: service_healthy
+    environment:
+      - TORADEX_SOC=AM62
+      - DASHBOARD_WEB_PORT=8080
+
+  dashboard:
+    image: 'toradexdemos/ros2-slam-dashboard-am62:1.0.0'
+    container_name: ros2-autonomous-mapping-dashboard
+    network_mode: host
+    depends_on:
+      weston:
+        condition: service_healthy
+      dashboard-bridge:
+        condition: service_healthy
+    environment:
+      - TORADEX_SOC=AM62
+    volumes:
+      - '/tmp:/tmp'
+      - '/dev/dri:/dev/dri'
+    device_cgroup_rules:
+      - 'c 226:* rmw'
