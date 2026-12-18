@@ -95,7 +95,7 @@ tensorflow-lite-examples-imx8:
   alias: [scarthgap, bookworm-scarthgap]
 cross-toolchain-arm64-imx8:
   major: 4
-  minor: 7
+  minor: 23
   patch: 0
   alias: [scarthgap, bookworm-scarthgap]
 cross-toolchain-ssh-arm64-imx8:
