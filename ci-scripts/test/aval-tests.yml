@@ -51,6 +51,7 @@ build-tests-container:
     BUILD_FOR_ARM_V7: "true"
     BUILD_FOR_AMD64: "true"
 
+# No `needs` here on purpose: the tests must wait for the whole build stage, which includes the containers under test
 .e2e-test-template:
   stage: test
   tags:
@@ -112,8 +113,6 @@ build-tests-container:
       junit: report-${CI_JOB_NAME}.xml
     paths:
       - ./report-${CI_JOB_NAME}.xml
-  needs:
-    - build-tests-container
 
 .e2e-test-stable-template:
   extends: .e2e-test-template

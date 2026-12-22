@@ -72,6 +72,12 @@ Every other pipeline — merge requests, unprotected branches — pushes to the
 GitLab registry as `<image-name>:<branch-slug>-<pipeline-id>` instead, so
 work in progress never touches the public rc tags.
 
+On unprotected branches, setting `CI_TEST_<board>=true` builds the containers of
+that board's platform and then tests them. To skip the build and test the newest
+containers already built on the branch, also set `CI_SKIP_BUILD=true`. On
+protected branches `CI_TEST_<board>` only runs the tests, against the `-rc`
+images.
+
 Release Candidates allow us to test all branches independently before making a
 release. So if there is a patch release of a Torizon OS LTS version, we can test
 it and make necessary adjustments without disrupting other branches. Every
