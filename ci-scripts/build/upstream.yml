@@ -20,6 +20,19 @@ default:
       when: always
       variables:
         REGISTRY_NAMESPACE: $PROJECT_SETTING_REGISTRY_NAMESPACE
+    # Testing a board on an unprotected branch builds its containers first, unless CI_SKIP_BUILD is set
+    - if: >
+        $CI_COMMIT_REF_PROTECTED != "true" && $CI_SKIP_BUILD != "true" &&
+        $CI_WORLD_TEST != "true" && $CI_COMMIT_TAG != "true" && (
+        $CI_TEST_APALIS_IMX6Q == "true" ||
+        $CI_TEST_COLIBRI_IMX6DL == "true" ||
+        $CI_TEST_COLIBRI_IMX6ULL_EMMC == "true" ||
+        $CI_TEST_COLIBRI_IMX7D_EMMC == "true" ||
+        $CI_TEST_TORIZON_X86 == "true"
+        )
+      when: always
+      variables:
+        REGISTRY_NAMESPACE: $PROJECT_SETTING_REGISTRY_NAMESPACE
   variables:
     BUILD_FOR_ARM_V8: "true"
     BUILD_FOR_AMD64: "true"

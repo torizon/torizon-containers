@@ -36,6 +36,9 @@ variables:
   MAKE_GALLERY_RELEASE:
     value: "false"
     description: "Publish the demo gallery composes for the selected platforms. Platforms not selected keep whatever is already published in the gallery."
+  CI_SKIP_BUILD:
+    value: "false"
+    description: "On unprotected branches, CI_TEST_<board> builds the board's platform before testing. Set to true to skip that build and test the newest containers already built on the branch."
 
   DEBIAN_POINT_RELEASE: "12.15-slim"
   DOCKERHUB_REGISTRY_URL: "docker.io"
