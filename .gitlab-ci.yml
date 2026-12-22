@@ -30,7 +30,7 @@ variables:
     description: "Platforms the three MAKE_* switches below act on. Must match the ci-scripts/build/<platform>.yml names."
   MAKE_RC_RELEASE:
     value: "false"
-    description: "Build the selected platforms and publish their <alias>-rc images to Docker Hub."
+    description: "Build the selected platforms and publish their <alias>-rc images to Docker Hub (<alias>-hotfix-rc on hotfix/* branches)."
   MAKE_TAG_RELEASE:
     value: "false"
     description: "Promote the selected platforms' -rc images to the versions in ci-scripts/container-versions and create a release."
@@ -123,5 +123,6 @@ services:
     ADD_TORADEX_REPOSITORY: 1
   script:
     - !reference [.docker-configure, script]
-    - apk add curl bash
+    # yq is used by docker-build.sh on hotfix branches
+    - apk add curl bash yq
     - ./ci-scripts/build/docker-build.sh

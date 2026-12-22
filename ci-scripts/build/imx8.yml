@@ -247,7 +247,6 @@ imx8:[dotnet-10-asp]:
     - . ./ci-scripts/build/export-dotnet-build-args.sh "${DOTNET_VERSIONS_FILE}" "${DOTNET_KEY}"
     - export DEBIAN_POINT_RELEASE="${DEBIAN_POINT_RELEASE}"
   variables:
-    BUILD_BASE_IMAGE_NAME: "${DOTNET_BUILD_BASE_IMAGE_NAME}"
     BASE_IMAGE_NAME: wayland-base-imx8
     DOCKERFILE_FOLDER: "${DOTNET_FOLDER}/${DOTNET_WAYLAND_BASE_FOLDER}/"
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${DOTNET_FOLDER}/${DOTNET_WAYLAND_BASE_FOLDER}/"
@@ -257,7 +256,7 @@ imx8:[dotnet-8-wayland]:
   variables:
     DOTNET_VERSIONS_FILE: ./ci-scripts/container-versions/dotnet-8.yml
     DOTNET_KEY: dotnet8-wayland-imx8
-    DOTNET_BUILD_BASE_IMAGE_NAME: dotnet8-imx8
+    BUILD_BASE_IMAGE_NAME: dotnet8-imx8
     IMAGE_NAME: dotnet8-wayland-imx8
   needs: ["imx8:[dotnet-8]", "imx8:[wayland-base]"]
 
@@ -266,7 +265,7 @@ imx8:[dotnet-10-wayland]:
   variables:
     DOTNET_VERSIONS_FILE: ./ci-scripts/container-versions/dotnet-10.yml
     DOTNET_KEY: dotnet10-wayland-imx8
-    DOTNET_BUILD_BASE_IMAGE_NAME: dotnet10-imx8
+    BUILD_BASE_IMAGE_NAME: dotnet10-imx8
     IMAGE_NAME: dotnet10-wayland-imx8
   needs: ["imx8:[dotnet-10]", "imx8:[wayland-base]"]
 

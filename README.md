@@ -86,13 +86,59 @@ to:
 published version is never silently overwritten;
 - `<major>.<minor>` and `<major>`, moved forward to the new release, but only
 when the exact version above was actually published;
-- every entry of `alias:`, so `bookworm-scarthgap` publishes both `scarthgap` and
-`bookworm-scarthgap`.
+- every entry of `alias:`, so `bookworm-scarthgap` publishes both `scarthgap`
+and `bookworm-scarthgap`, with the same rule: an image whose exact version was
+already published is left out of the release entirely, aliases included. An
+image with only an `alias:` always gets it moved.
+
+So an image is part of a release only if its version was bumped. The exact
+version is copied last, so if the job fails halfway a retry moves the other tags
+again. Before re-tagging anything,
+[`prepare-release.sh`](ci-scripts/release/prepare-release.sh) fails the job if
+an image to publish has no `-rc` image, or if an image gets a new version but
+an image built from it, directly or not, does not, or belongs to a platform
+missing from `PLATFORMS`.
 
 An image needs at least a `major:` or an `alias:`; if `major:` is set then
 `minor:` and `patch:` are required too. The job then creates a GitLab release
-tagged `<major>-<YYYY.MM.DD>`, for example `4-2026.09.02`, and if the release is
+tagged `<major>-<YYYY.MM.DD>`, for example `4-2026.09.02`; a second release on
+the same day is tagged `4-2026.09.02.1`, and so on. If the release is
 successful, it is possible to manually trigger a job to announce it on Slack.
+
+### Making a Patch Release
+
+A patch release publishes a fix for some images only, on top of the last
+release, from a hotfix branch. The rebuilt images keep the release's Toradex
+feed snapshot, which is set in the base image (unless the base image itself is
+patched), but packages installed from Debian come from the current mirror:
+
+1. Merge the fix on the release branch as usual.
+2. Create `hotfix/<release tag>` from the newest release tag, for example
+`hotfix/4-2026.12.21` from `4-2026.12.21`, or reuse it if it exists. Hotfix
+branches must be protected (`hotfix/*`), and only the newest release can be
+hotfixed: the release job fails otherwise, so `<major>` and the aliases never
+move back.
+3. Cherry-pick the fix onto it with an MR and bump the images with
+[`versions.py`](ci-scripts/container-versions/versions.py), for example
+`./ci-scripts/container-versions/versions.py bump-patch 'wayland-base*'` (it
+runs with [uv](https://docs.astral.sh/uv/); quote patterns). It bumps `patch:`
+of the given images and of every image built from them, found from the build
+jobs, and prints the `PLATFORMS` to release. It only bumps images still at the
+version of the last release (the newest `<major>-*` tag in the branch history,
+or `--since <git-ref>`), so running it again does nothing.
+4. Run a pipeline on the hotfix branch with `MAKE_RC_RELEASE=true` and those
+`PLATFORMS`. It publishes `<alias>-hotfix-rc` instead of `<alias>-rc`: every
+image whose version is already released is copied from it by
+[`docker-build.sh`](ci-scripts/build/docker-build.sh), and only the bumped
+images and the test images are built, on top of the released parents.
+5. Optionally run the MAGMA tests on the `<alias>-hotfix-rc` images.
+6. Run a pipeline on the hotfix branch with `MAKE_TAG_RELEASE=true` and the same
+`PLATFORMS`. Only the bumped images get new tags, and the release is tagged on
+the hotfix branch.
+
+The bump does not need to go back to the release branch: its next release runs
+`./ci-scripts/container-versions/versions.py bump-minors`, which bumps every
+minor and resets `patch:` to 0.
 
 Publishing the demo gallery is a separate switch: run a pipeline with
 `MAKE_GALLERY_RELEASE=true` to regenerate the composes with the `<alias>-rc`

@@ -222,7 +222,6 @@ am62:[dotnet-10-asp]:
     - . ./ci-scripts/build/export-dotnet-build-args.sh "${DOTNET_VERSIONS_FILE}" "${DOTNET_KEY}"
     - export DEBIAN_POINT_RELEASE="${DEBIAN_POINT_RELEASE}"
   variables:
-    BUILD_BASE_IMAGE_NAME: "${DOTNET_BUILD_BASE_IMAGE_NAME}"
     BASE_IMAGE_NAME: wayland-base-am62
     DOCKERFILE_FOLDER: "${DOTNET_FOLDER}/${DOTNET_WAYLAND_BASE_FOLDER}/"
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${DOTNET_FOLDER}/${DOTNET_WAYLAND_BASE_FOLDER}/"
@@ -232,7 +231,7 @@ am62:[dotnet-8-wayland]:
   variables:
     DOTNET_VERSIONS_FILE: ./ci-scripts/container-versions/dotnet-8.yml
     DOTNET_KEY: dotnet8-wayland-am62
-    DOTNET_BUILD_BASE_IMAGE_NAME: dotnet8-am62
+    BUILD_BASE_IMAGE_NAME: dotnet8-am62
     IMAGE_NAME: dotnet8-wayland-am62
   needs: ["am62:[dotnet-8]", "am62:[wayland-base]"]
 
@@ -241,7 +240,7 @@ am62:[dotnet-10-wayland]:
   variables:
     DOTNET_VERSIONS_FILE: ./ci-scripts/container-versions/dotnet-10.yml
     DOTNET_KEY: dotnet10-wayland-am62
-    DOTNET_BUILD_BASE_IMAGE_NAME: dotnet10-am62
+    BUILD_BASE_IMAGE_NAME: dotnet10-am62
     IMAGE_NAME: dotnet10-wayland-am62
   needs: ["am62:[dotnet-10]", "am62:[wayland-base]"]
 

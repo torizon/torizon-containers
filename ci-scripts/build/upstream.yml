@@ -229,7 +229,6 @@ upstream:[dotnet-10-asp]:
     - export DEBIAN_POINT_RELEASE="${DEBIAN_POINT_RELEASE}"
   variables:
     BUILD_FOR_ARM_V7: "true"
-    BUILD_BASE_IMAGE_NAME: "${DOTNET_BUILD_BASE_IMAGE_NAME}"
     BASE_IMAGE_NAME: wayland-base
     DOCKERFILE_FOLDER: "${DOTNET_FOLDER}/${DOTNET_WAYLAND_BASE_FOLDER}/"
     DOCKERFILE_BUILD_CONTEXT_FOLDER: "${DOTNET_FOLDER}/${DOTNET_WAYLAND_BASE_FOLDER}/"
@@ -239,7 +238,7 @@ upstream:[dotnet-8-wayland]:
   variables:
     DOTNET_VERSIONS_FILE: ./ci-scripts/container-versions/dotnet-8.yml
     DOTNET_KEY: dotnet8-wayland
-    DOTNET_BUILD_BASE_IMAGE_NAME: dotnet8
+    BUILD_BASE_IMAGE_NAME: dotnet8
     IMAGE_NAME: dotnet8-wayland
   needs: ["upstream:[dotnet-8]", "upstream:[wayland-base]"]
 
@@ -248,7 +247,7 @@ upstream:[dotnet-10-wayland]:
   variables:
     DOTNET_VERSIONS_FILE: ./ci-scripts/container-versions/dotnet-10.yml
     DOTNET_KEY: dotnet10-wayland
-    DOTNET_BUILD_BASE_IMAGE_NAME: dotnet10
+    BUILD_BASE_IMAGE_NAME: dotnet10
     IMAGE_NAME: dotnet10-wayland
   needs: ["upstream:[dotnet-10]", "upstream:[wayland-base]"]
 
