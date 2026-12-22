@@ -28,16 +28,6 @@ weston-touch-calibrator-sl1680:
   minor: 0
   patch: 0
   alias: [wrynose, forky-wrynose]
-qt5-wayland-sl1680:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
-qt5-wayland-examples-sl1680:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
 qt6-wayland-sl1680:
   major: 8
   minor: 0

@@ -23,16 +23,6 @@ weston-imx8:
   minor: 0
   patch: 0
   alias: [wrynose, forky-wrynose]
-qt5-wayland-imx8:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
-qt5-wayland-examples-imx8:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
 qt6-wayland-imx8:
   major: 8
   minor: 0
@@ -44,11 +34,6 @@ qt6-wayland-examples-imx8:
   patch: 0
   alias: [wrynose, forky-wrynose]
 qt6-wayland-tests-imx8:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
-qt6-enterprise-demo-imx8:
   major: 8
   minor: 0
   patch: 0

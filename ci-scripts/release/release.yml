@@ -14,7 +14,8 @@ prepare:
     REGCTL_VERSION: "v0.6.0"
     REGCTL_SHA256: "44216c0ab3bd41ae30b07392d6cdab6971f48ab3f72400e617f5f0ded4d70742"
   script:
-    - apk add --no-cache bash curl jq yq
+    # git and python3 are used by prepare-release.sh
+    - apk add --no-cache bash curl git jq yq python3 py3-ruamel.yaml
     # -f makes curl fail on HTTP errors
     - curl -fsSL -o /usr/bin/regctl "https://github.com/regclient/regclient/releases/download/${REGCTL_VERSION}/regctl-linux-amd64"
     # A mismatch fails the job
@@ -24,15 +25,17 @@ prepare:
     - chmod +x ./ci-scripts/release/deploy.sh
     - . ./ci-scripts/release-tag.sh
     - . ./ci-scripts/release/release-version.sh
+    # Picks a free release tag and fails before re-tagging if a check fails
+    - RELEASE_VERSION=$(./ci-scripts/release/prepare-release.sh "$PROJECT_SETTING_REGISTRY_NAMESPACE" "$RELEASE_SERIES" "$RELEASE_VERSION" "$RC_TAG")
     - printf 'RELEASE_SERIES=%s\nRELEASE_VERSION=%s\n' "$RELEASE_SERIES" "$RELEASE_VERSION" > release.env
-    - echo "Releasing $RELEASE_VERSION from ${RELEASE_TAG}-rc"
+    - echo "Releasing $RELEASE_VERSION from $RC_TAG"
     # Deploy every container version file in a loop
     - |
       for file in ./ci-scripts/container-versions/*.yml; do
         ./ci-scripts/release/deploy.sh \
           "$(realpath "${file}")" \
           "$PROJECT_SETTING_REGISTRY_NAMESPACE" \
-          "${RELEASE_TAG}-rc" || exit 1
+          "$RC_TAG" || exit 1
       done
   artifacts:
     reports:

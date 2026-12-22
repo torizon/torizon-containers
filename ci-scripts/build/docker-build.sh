@@ -79,7 +79,7 @@ if [[ "$IS_RELEASE_BRANCH" == "true" ]]; then
   export REGISTRY=${DOCKERHUB_REGISTRY_URL-}
   export PUSH_REGISTRY=${DOCKERHUB_REGISTRY_URL-}
   export REGISTRY_NAMESPACE=${PROJECT_SETTING_REGISTRY_NAMESPACE-}
-  export IMAGE_TAG=${RELEASE_TAG}-rc
+  export IMAGE_TAG=${RC_TAG}
 fi
 
 # Override for Aval test images, push to GitLab even inside protected branches
@@ -99,6 +99,55 @@ if [[ ${CI_JOB_NAME:-} == *:\[base\]* || \
   export PUSH_REGISTRY=${CI_REGISTRY-}
   export REGISTRY_NAMESPACE=${CI_PROJECT_PATH-}
   export IMAGE_TAG=${CI_COMMIT_REF_SLUG-}-${CI_PIPELINE_ID-}
+fi
+
+# Copy the image's released version to the rc tag; false if it has to be built instead.
+# Called in a condition, where set -e is off: every error exits explicitly.
+reuse_released_image() {
+  local file version versions="" released output
+  for file in "$(dirname "${BASH_SOURCE[0]}")"/../container-versions/*.yml; do
+    if ! version=$(IMAGE="${IMAGE_NAME-}" yq e 'explode(.) | .[strenv(IMAGE)] | select(. != null and has("major")) |
+      (.major | tostring) + "." + (.minor | tostring) + "." + (.patch | tostring)' "$file"); then
+      echo "Error: cannot read $file" >&2
+      exit 1
+    fi
+    versions+="$version"$'\n'
+  done
+  versions=$(grep . <<<"$versions" | sort -u || true)
+
+  if [ -z "$versions" ]; then
+    echo "${IMAGE_NAME-} has no version, building it"
+    return 1
+  fi
+  if [ "$(grep -c . <<<"$versions")" -ne 1 ]; then
+    echo "Error: ${IMAGE_NAME-} has different versions in ci-scripts/container-versions:" >&2
+    printf '%s\n' "$versions" >&2
+    exit 1
+  fi
+
+  released="$PUSH_REGISTRY/$REGISTRY_NAMESPACE/${IMAGE_NAME-}:$versions"
+  if output=$(docker buildx imagetools inspect "$released" 2>&1); then
+    echo "${IMAGE_NAME-} $versions is released, reusing it as $IMAGE_TAG instead of building it"
+    if ! docker buildx imagetools create --tag "$PUSH_REGISTRY/$REGISTRY_NAMESPACE/${IMAGE_NAME-}:$IMAGE_TAG" "$released"; then
+      echo "Error: cannot copy $released to $IMAGE_TAG" >&2
+      exit 1
+    fi
+    return 0
+  # "not found" = version not released yet, the others = repository never pushed; other errors abort
+  elif grep -qiE 'not found|unauthorized|repository does not exist' <<<"$output"; then
+    echo "${IMAGE_NAME-} $versions is not released yet, building it"
+    return 1
+  else
+    echo "Error: cannot check $released:" >&2
+    printf '%s\n' "$output" >&2
+    exit 1
+  fi
+}
+
+# Hotfix rc builds reuse every released image and build only the bumped ones
+if [[ "$IS_RELEASE_BRANCH" == "true" && "$IS_HOTFIX_BRANCH" == "true" && \
+  "${PUSH_REGISTRY-}" == "${DOCKERHUB_REGISTRY_URL-}" ]] && reuse_released_image; then
+  exit 0
 fi
 
 # echo the Dockerfile in CI, making it easier to spot bugs.

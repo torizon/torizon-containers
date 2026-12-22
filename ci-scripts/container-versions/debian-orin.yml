@@ -23,16 +23,6 @@ wayland-gtk3-orin:
   minor: 0
   patch: 0
   alias: [wrynose, forky-wrynose]
-qt5-wayland-orin:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
-qt5-wayland-examples-orin:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
 qt6-wayland-orin:
   major: 8
   minor: 0

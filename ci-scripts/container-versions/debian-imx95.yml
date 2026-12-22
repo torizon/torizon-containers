@@ -23,16 +23,6 @@ weston-imx95:
   minor: 0
   patch: 0
   alias: [wrynose, forky-wrynose]
-qt5-wayland-imx95:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
-qt5-wayland-examples-imx95:
-  major: 8
-  minor: 0
-  patch: 0
-  alias: [wrynose, forky-wrynose]
 qt6-wayland-imx95:
   major: 8
   minor: 0
