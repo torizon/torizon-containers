@@ -18,7 +18,7 @@ The evaluation workflow is as follows:
 ## Overview
 
 The demo gallery workflow in this repo consists of three main components:
-1. **Compose files** in [`tests/composes/`](tests/composes/) - Docker Compose configurations for demos
+1. **Compose files** in [`tests/demo-gallery-composes/`](tests/demo-gallery-composes/) - Docker Compose configurations for demos
 3. **Test files** in [`tests/cases/`](tests/cases/) - Automated tests for validating demos
 4. **Demo Gallerizator** - A service that pushes the newly generated demo gallery feed to the demo-gallery repository. This feed is then consumed by the [Delegation Publisher Repository](https://gitlab.com/toradex/torizon-cloud/delegations-publisher), which ultimately generates the "Torizon Demo Apps" package source available in Torizon Cloud.
 
@@ -39,15 +39,14 @@ tests/
 │   ├── test-name/
 │   │   ├── <test-name>-<platform>-compose.yml
 │   │   └── ...
-├── demo-composes/           # Docker Compose files for demos
+├── demo-gallery-composes/   # Docker Compose files for demos
 │   ├── demo-name/
 │   │   ├── <demo-name>-<platform>-compose.yml
 │   │   └── ...
 ├── cases/                   # Test files
 │   ├── demo-name.bats
-│   ├── demo-name-helper.sh
+│   ├── general-helper.sh    # Shared test helper functions
 │   └── ...
-└── helpers/                 # Shared test helper functions
 └── containers/              # Dockerfiles used for testing
 ```
 
@@ -274,13 +273,13 @@ teardown_file() {
 ## File Naming Conventions
 
 ### Compose Files
-- **Location:** `tests/demo-gallerycomposes/demo-name/`
+- **Location:** `tests/demo-gallery-composes/demo-name/`
 - **Format:** `<demo-name>-<platform>-compose.yml`
 - **Example:** `chromium-imx8-compose.yml`
 
 ### Test Files
 - **Location:** `tests/cases/`
-- **Format:** `demo-name.bats` and `demo-name-helper.sh`
+- **Format:** `demo-name.bats`
 - **Example:** `chromium.bats`
 
 ## Compose File Requirements
@@ -332,7 +331,7 @@ Use `bats test_tags` to specify which platforms your test supports:
 You may want to always use the `general-helper.sh` helper function, since it defines important variables and
 functions, such as `setup_test`and `teardown_test`.
 
-You can also use existing helper functions from [`tests/helpers/`](tests/helpers/) and [`tests/cases/`](tests/cases/), or create your own.
+You can also use existing helper functions from [`tests/cases/`](tests/cases/), or create your own.
 
 
 ## Commit hygiene
