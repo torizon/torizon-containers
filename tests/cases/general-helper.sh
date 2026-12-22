@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
 
-GENERAL_HELPER_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-export GENERAL_HELPER_DIR
-
-COMPOSE_DIR="${GENERAL_HELPER_DIR}/../compose"
-export COMPOSE_DIR
-
 check_if_base_container_runs() {
   local container_name="$1"
 

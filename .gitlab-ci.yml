@@ -1,6 +1,5 @@
 stages:
   - lint
-  - compose-generate
   - build
   - test
   - report
