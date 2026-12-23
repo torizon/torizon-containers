@@ -19,8 +19,13 @@ teardown_file() {
   # imx8 runs the test verification before running the test 
   # TODO: improve this fix
   if [[ "$SOC_UDT" =~ imx8 ]]; then
+    # Only runs on imx8 variants that have NPU (i.MX8M Plus)
+    if [[ ! "$SOC_UDT" =~ imx8mp ]]; then
+      skip "This test is unsupported on $SOC_UDT"
+    fi
     sleep 30s
   fi
+
   run -0 docker compose -f "$COMPOSE_FILE" logs "${file_name}"
 
   echo "$output" | grep -qE 'vx_delegate Delegate::Init|INFO: Vx delegate:|Vx delegate: device num set' \
