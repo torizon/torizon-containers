@@ -34,6 +34,11 @@ default:
       when: always
       variables:
         REGISTRY_NAMESPACE: $PROJECT_SETTING_REGISTRY_NAMESPACE
+    # The platform label on a merge request does the same for all the boards of the platform
+    - if: '$CI_COMMIT_REF_PROTECTED != "true" && $CI_SKIP_BUILD != "true" && $CI_WORLD_TEST != "true" && $CI_MERGE_REQUEST_LABELS =~ /platform\[(imx8|all)\]/'
+      when: always
+      variables:
+        REGISTRY_NAMESPACE: $PROJECT_SETTING_REGISTRY_NAMESPACE
   variables:
     BUILD_FOR_ARM_V8: "true"
 
