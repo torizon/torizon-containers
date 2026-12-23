@@ -78,6 +78,13 @@ containers already built on the branch, also set `CI_SKIP_BUILD=true`. On
 protected branches `CI_TEST_<board>` only runs the tests, against the `-rc`
 images.
 
+On a merge request, the `platform[<platform>]` label does the same for all the
+boards of a platform, and `platform[all]` for every platform. The tests run on
+both the release and the nightly Torizon OS images. To run them on only one, also
+add the `test::release` or the `test::nightly` label. Adding a label does not
+start a pipeline: push a commit or run one from the Pipelines tab of the merge
+request.
+
 Release Candidates allow us to test all branches independently before making a
 release. So if there is a patch release of a Torizon OS LTS version, we can test
 it and make necessary adjustments without disrupting other branches. Every
